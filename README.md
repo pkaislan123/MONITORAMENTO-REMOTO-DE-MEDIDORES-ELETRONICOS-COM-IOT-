@@ -18,18 +18,54 @@ O projeto abrange desde a **caracterização elétrica dos sensores comerciais e
 
 ## Sumário
 
-1. [Visão Geral e Arquitetura do Sistema](#visão-geral-e-arquitetura-do-sistema)
-2. [Caracterização de Sinal e Retrofit dos Medidores](#caracterização-de-sinal-e-retrofit-dos-medidores)
-3. [Central de Medição de Produção](#central-de-medição-de-produção)
-4. [Leitor RFID Portátil Sem Fio](#leitor-rfid-portátil-sem-fio)
-5. [Integração com API REST e Plataforma Web](#integração-com-api-rest-e-plataforma-web)
-6. [Validação em Campo e Resultados Reais](#validação-em-campo-e-resultados-reais)
-7. [Implantação e Estrutura do Repositório](#implantação-e-estrutura-do-repositório)
-8. [Contato](#contato)
+1. [Objetivo](#objetivo)
+2. [Justificativa Técnica](#justificativa-técnica)
+3. [Cenários de Uso](#cenários-de-uso)
+4. [Arquitetura do Sistema](#arquitetura-do-sistema)
+5. [Caracterização de Sinal e Retrofit dos Medidores](#caracterização-de-sinal-e-retrofit-dos-medidores)
+6. [Central de Medição de Produção](#central-de-medição-de-produção)
+7. [Leitor RFID Portátil Sem Fio](#leitor-rfid-portátil-sem-fio)
+8. [Integração com API REST e Plataforma Web](#integração-com-api-rest-e-plataforma-web)
+9. [Validação em Campo e Resultados Reais](#validação-em-campo-e-resultados-reais)
+10. [Implantação e Estrutura do Repositório](#implantação-e-estrutura-do-repositório)
+11. [Contato](#contato)
+12. [Stack Técnica e Tecnologias Utilizadas](#stack-técnica-e-tecnologias-utilizadas)
 
 ---
 
-## Visão Geral e Arquitetura do Sistema
+## Objetivo
+
+O objetivo deste projeto é projetar e validar em campo um **ecossistema IoT de baixo custo para pecuária leiteira de precisão**, capaz de integrar medidores eletrônicos digitais já existentes em salas de ordenha à nuvem e vincular automaticamente cada litro produzido à identidade individual do animal via **RFID**.
+
+A solução visa substituir apontamentos manuais imprecisos por **telemetria individual em tempo real**, oferecendo ao produtor histórico estruturado, gráficos de produtividade e detecção precoce de anomalias sanitárias ou reprodutivas no rebanho.
+
+---
+
+## Justificativa Técnica
+
+Embora muitas fazendas brasileiras já disponham de ordenha mecanizada com medidores eletrônicos digitais, a maioria desses equipamentos opera de forma isolada — sem conectividade de rede nem rastreabilidade por animal. Substituir toda a sala de ordenha por sistemas comerciais conectados representa um investimento proibitivo para pequenos e médios produtores.
+
+O projeto soluciona esse cenário com engenharia aplicada ao campo:
+
+- **Retrofit Não Invasivo Baseado em Caracterização Elétrica:** a análise em osciloscópio (`5 V → 0 V`) permitiu capturar diretamente os pulsos dos sensores já instalados via `Arduino Uno` (`5 V` nativo), preservando o funcionamento e o display originais dos medidores sem modificações destrutivas.
+- **Divisão Funcional entre Aquisição (5 V) e Rede (Wi-Fi):** separar a leitura dos 4 canais e botões no `Arduino Uno` do gateway HTTP/SoftAP no `NodeMCU ESP8266` simplifica a interface elétrica com o ambiente de ordenha e isola falhas de Wi-Fi da contagem física.
+- **Identificação Móvel na Sala de Ordenha:** o **leitor RFID portátil a bateria** (`ESP8266` + `MFRC522` + potenciômetro seletor `A0` + display I²C) adapta-se à rotina real do ordenhador sem exigir antenas fixas de alto custo em cada contenção.
+- **Comissionamento Sem Código em Campo:** ambos os módulos Wi-Fi oferecem portal SoftAP embarcado com gravação em EEPROM, permitindo conectar o sistema à rede da propriedade pelo celular.
+
+---
+
+## Cenários de Uso
+
+| Cenário na Propriedade Leiteira | Como a Solução Atua | Impacto Prático |
+| :--- | :--- | :--- |
+| **Controle Individual de Produtividade** | Vincula cada sessão de ordenha ao brinco/tag RFID do animal e registra pulsos volumétricos em tempo real no banco MySQL. | Ranqueamento preciso de matrizes, apoio a descarte seletivo e ajuste de nutrição por animal. |
+| **Detecção Precoce de Doenças e Bem-Estar** | Curvas individuais na plataforma web evidenciam quedas abruptas de produção (como o caso validado de queda > 50% por inflamação no casco). | Intervenção veterinária antecipada, reduzindo perdas produtivas e custos de tratamento. |
+| **Manejo Reprodutivo e Identificação de Cio** | Variações pontuais na curva diária sinalizam comportamento compatível com período de cio (validado em campo). | Inseminação artificial no momento ideal, elevando a taxa de concepção do rebanho. |
+| **Gestão Remota da Fazenda** | Acompanhamento pelo painel web React/Netlify do status dos medidores, histórico filtrável e volume total ordenhado à distância. | Decisões operacionais baseadas em dados reais mesmo fora da sala de ordenha. |
+
+---
+
+## Arquitetura do Sistema
 
 Medidores eletrônicos comerciais utilizados em salas de ordenha oferecem boa precisão volumétrica local, mas normalmente não dispõem de conectividade de rede nem de vínculo automatizado com a identidade individual de cada animal. A arquitetura desenvolvida resolve essa lacuna por meio de dois dispositivos embarcados independentes sincronizados com um servidor central:
 
@@ -234,3 +270,13 @@ O sistema completo foi implantado e validado em **ambiente real de produção** 
 - **Autor:** Aislan Silva Costa — Sistemas Embarcados, IoT e Automação Aplicada
 - **E-mail:** [comprasaislan@gmail.com](mailto:comprasaislan@gmail.com)
 - **LinkedIn:** [linkedin.com/in/aislan-silva-costa-660814341](https://www.linkedin.com/in/aislan-silva-costa-660814341/)
+
+---
+
+## Stack Técnica e Tecnologias Utilizadas
+
+| Categoria | Itens |
+| :--- | :--- |
+| **Hardware** | `Arduino Uno (ATmega328P)` `NodeMCU ESP8266` `Leitor RFID MFRC522` `Display LCD 20x4 I2C` `Display OLED I2C` `Potenciômetro B50K` `Medidores Eletrônicos de Leite` |
+| **Protocolos** | `HTTP/1.1 (REST)` `JSON` `SPI` `I2C` `UART (SoftwareSerial 38400 bps)` `RFID 13,56 MHz` |
+| **Tecnologias** | `C++` `Arduino Framework` `Wi-Fi` `WebServer (SoftAP)` `EEPROM` `ArduinoJson` `React.js` `Java Spring Boot` `MySQL` `Netlify` `AgriTech / IoT` `Engenharia Reversa (Osciloscópio)` |
